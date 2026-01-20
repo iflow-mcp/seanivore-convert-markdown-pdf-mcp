@@ -11,30 +11,56 @@ from reportlab.lib.enums import TA_LEFT, TA_CENTER
 from reportlab.lib.colors import Color, HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+import os
+from pathlib import Path
+
+# Get the directory where this module is located
+_MODULE_DIR = Path(__file__).parent.parent
+_FONTS_DIR = _MODULE_DIR / "fonts" / "TTF"
+
+# Helper function to get font path
+def _get_font_path(font_filename: str) -> str:
+    """Get the full path to a font file."""
+    font_path = _FONTS_DIR / font_filename
+    if font_path.exists():
+        return str(font_path)
+    # Fallback to relative path
+    return f"fonts/TTF/{font_filename}"
 
 # Register fonts in document hierarchy order
 # H1 - Title
-pdfmetrics.registerFont(TTFont('BerninaSans-CompressedBold', 'fonts/TTF/Bernina Sans-Compressed Bold.ttf'))
+try:
+    pdfmetrics.registerFont(TTFont('BerninaSans-CompressedBold', _get_font_path('Bernina Sans-Compressed Bold.ttf')))
+    FONT_AVAILABLE = True
+except Exception as e:
+    print(f"Warning: Could not load font BerninaSans-CompressedBold: {e}")
+    FONT_AVAILABLE = False
 
 # H2 - Role/Bold Text
-pdfmetrics.registerFont(TTFont('BerninoSans-CondensedBold', 'fonts/TTF/Bernino Sans-Condensed Bold.ttf'))
+if FONT_AVAILABLE:
+    pdfmetrics.registerFont(TTFont('BerninoSans-CondensedBold', _get_font_path('Bernino Sans-Condensed Bold.ttf')))
 
 # H3 - Date/Italics
-pdfmetrics.registerFont(TTFont('BerninoSans-Light', 'fonts/TTF/Bernino Sans-Light.ttf'))
-pdfmetrics.registerFont(TTFont('BerninoSans-LightItalic', 'fonts/TTF/Bernino Sans-Light Italic.ttf'))
+if FONT_AVAILABLE:
+    pdfmetrics.registerFont(TTFont('BerninoSans-Light', _get_font_path('Bernino Sans-Light.ttf')))
+    pdfmetrics.registerFont(TTFont('BerninoSans-LightItalic', _get_font_path('Bernino Sans-Light Italic.ttf')))
 
 # H4 - Section Headers
-pdfmetrics.registerFont(TTFont('BerninaSans-CondensedBold', 'fonts/TTF/Bernina Sans-Condensed Bold.ttf'))
+if FONT_AVAILABLE:
+    pdfmetrics.registerFont(TTFont('BerninaSans-CondensedBold', _get_font_path('Bernino Sans-Condensed Bold.ttf')))
 
 # H5 - Subsection Titles
-pdfmetrics.registerFont(TTFont('BerninaSans-Narrow', 'fonts/TTF/Bernina Sans-Narrow Regular.ttf'))
+if FONT_AVAILABLE:
+    pdfmetrics.registerFont(TTFont('BerninaSans-Narrow', _get_font_path('Bernina Sans-Narrow Regular.ttf')))
 
 # Body Text
-pdfmetrics.registerFont(TTFont('BerninoSans', 'fonts/TTF/Bernino Sans-Regular.ttf'))
+if FONT_AVAILABLE:
+    pdfmetrics.registerFont(TTFont('BerninoSans', _get_font_path('Bernino Sans-Regular.ttf')))
 
 # Core font variations we need
-pdfmetrics.registerFont(TTFont('BerninoSans-Bold', 'fonts/TTF/Bernino Sans-Bold.ttf'))
-pdfmetrics.registerFont(TTFont('BerninoSans-NarrowExtrabold', 'fonts/TTF/Bernina Sans-Narrow Extrabold.ttf'))
+if FONT_AVAILABLE:
+    pdfmetrics.registerFont(TTFont('BerninoSans-Bold', _get_font_path('Bernino Sans-Bold.ttf')))
+    pdfmetrics.registerFont(TTFont('BerninoSans-NarrowExtrabold', _get_font_path('Bernino Sans-Narrow Extrabold.ttf')))
 
 def px_to_pt(px: float) -> float:
     """Convert pixels to points (1px = 0.75pt)"""
@@ -74,7 +100,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     # Base style for normal document flow
     styles.add(ParagraphStyle(
         name='Body',
-        fontName='BerninoSans',
+        fontName='BerninoSans' if FONT_AVAILABLE else 'Helvetica',
         fontSize=px_to_pt(11),
         leading=em_to_pt(1.2),
         textColor=colors['text'],
@@ -91,7 +117,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Heading1',
         parent=styles['Body'],
-        fontName='BerninaSans-CompressedBold',
+        fontName='BerninaSans-CompressedBold' if FONT_AVAILABLE else 'Helvetica-Bold',
         fontSize=px_to_pt(48),
         leading=em_to_pt(3.0),
         spaceBefore=em_to_pt(0.2),
@@ -102,7 +128,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Heading2',
         parent=styles['Body'],
-        fontName='BerninoSans-CondensedBold',
+        fontName='BerninoSans-CondensedBold' if FONT_AVAILABLE else 'Helvetica-Bold',
         fontSize=px_to_pt(16),
         leading=em_to_pt(1.15),
         spaceBefore=em_to_pt(0.2),
@@ -113,7 +139,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Heading3',
         parent=styles['Body'],
-        fontName='BerninoSans-LightItalic',
+        fontName='BerninoSans-LightItalic' if FONT_AVAILABLE else 'Helvetica-Oblique',
         fontSize=px_to_pt(14),
         leading=em_to_pt(1.2),
         spaceBefore=0,
@@ -124,7 +150,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Heading4',
         parent=styles['Body'],
-        fontName='BerninaSans-CondensedBold',
+        fontName='BerninaSans-CondensedBold' if FONT_AVAILABLE else 'Helvetica-Bold',
         fontSize=px_to_pt(18),
         leading=em_to_pt(1.2),
         spaceBefore=em_to_pt(1.5),
@@ -135,7 +161,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Heading5',
         parent=styles['Body'],
-        fontName='BerninaSans-Narrow',
+        fontName='BerninaSans-Narrow' if FONT_AVAILABLE else 'Helvetica',
         fontSize=px_to_pt(14),  # Smaller than H4
         leading=em_to_pt(1.2),
         spaceBefore=em_to_pt(1.0),
@@ -146,7 +172,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='ListItem',
         parent=styles['Body'],
-        fontName='BerninoSans-NarrowExtrabold',
+        fontName='BerninoSans-NarrowExtrabold' if FONT_AVAILABLE else 'Helvetica-Bold',
         fontSize=px_to_pt(11),
         leftIndent=em_to_pt(1.2),
         bulletIndent=em_to_pt(0.8),
@@ -162,7 +188,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Emphasis',
         parent=styles['Body'],
-        fontName='BerninoSans-LightItalic',
+        fontName='BerninoSans-LightItalic' if FONT_AVAILABLE else 'Helvetica-Oblique',
         textColor=colors['text'],
     ))
 
@@ -170,7 +196,7 @@ def get_vscode_stylesheet(theme: str = 'light') -> StyleSheet1:
     styles.add(ParagraphStyle(
         name='Strong',
         parent=styles['Body'],
-        fontName='BerninoSans-Bold',
+        fontName='BerninoSans-Bold' if FONT_AVAILABLE else 'Helvetica-Bold',
         textColor=colors['text'],
     ))
 
